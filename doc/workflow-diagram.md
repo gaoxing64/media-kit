@@ -1,6 +1,6 @@
 # media-kit 工作流程图
 
-> 锚点：`feat/volume-normalize-libs 23ec6b9c`（2026-10-21）｜范围：Dart FFI 播放器、video 渲染、libs 二进制、CI
+> 锚点：`feat/volume-normalize-libs 917d80ca`（2026-10-28）｜范围：Dart FFI 播放器、video 渲染、libs 二进制、CI
 > 五件套：[architecture.md](./architecture.md)｜[update-history.md](./update-history.md)｜[backlog.md](./backlog.md)｜[test-suite.md](./test-suite.md)
 > 上游消费方：[simple_live_app](../../simple_live_app/doc/architecture.md)｜二进制来源：[win32](../../libmpv-win32-video-cmake/doc/architecture.md)｜[android](../../libmpv-android-video-build/doc/architecture.md)｜[darwin](../../libmpv-darwin-build/doc/architecture.md)
 
@@ -60,9 +60,14 @@ VideoController.dispose() → 解绑纹理/原生 surface
 ```
 libmpv-{win32,android,darwin} 发布制品
   → 更新 libs/<platform>/media_kit_libs_*/ 的下载 URL/SHA
-  → App 通过 dependency_overrides 固定到本 fork 的 commit（23ec6b9c）
+       Android: build.gradle 里的 jar 坐标 + SHA
+       Windows: windows/CMakeLists.txt 里的 dll URL + SHA
+       macOS/iOS: Package.swift 的 binaryTarget URL + checksum
+  → App 把 8 个包统一固定到本 fork 的 commit（917d80ca）
   → 构建时下载/解包到平台工程
 ```
+
+三平台在 2026-10-28 对齐到同一能力集：AV1 解析器 + `loudnorm`/`aresample` 滤镜链 + 内置 `stats.lua`。
 
 ## 6. 失败与兜底
 

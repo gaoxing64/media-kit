@@ -1,6 +1,6 @@
 # media-kit 修改历史（Git 复现）
 
-> 锚点：`feat/volume-normalize-libs 23ec6b9c`（2026-10-21）｜全仓 **2063** 条；本地分叉 **8** 条
+> 锚点：`feat/volume-normalize-libs 917d80ca`（2026-10-28）｜全仓 **2066** 条；本地分叉 **11** 条
 > 五件套：[workflow-diagram.md](./workflow-diagram.md)｜[architecture.md](./architecture.md)｜[backlog.md](./backlog.md)｜[test-suite.md](./test-suite.md)
 > 消费方：[simple_live_app](../../simple_live_app/doc/update-history.md)
 
@@ -15,10 +15,13 @@ git log --since=2026-01-01 --date=short --pretty=format:'%h %ad %s'
 git diff --stat upstream/main...HEAD
 ```
 
-## 2. 本地分叉（相对 upstream/main 全量 8 条）
+## 2. 本地分叉（相对 upstream/main 全量 11 条）
 
 | 日期 | 提交 | 作者 | 内容 |
 | --- | --- | --- | --- |
+| 2026-10-28 | `917d80ca` | G | feat(libs): Windows 切到 libmpv-win32-video-cmake 202610271939（AV1 解析器 + loudnorm + 内置 stats.lua） |
+| 2026-10-28 | `e0f4f975` | G | feat(libs): macOS/iOS 切换到 gaoxing64 libmpv-darwin-build 0.6.11（AV1 解析器 + loudnorm + stats.lua 分页开关） |
+| 2026-10-23 | `4e281599` | G | docs: 新增知识库五件套（Git 历史版） |
 | 2026-09-28 | `23ec6b9c` | G | fix(libs): 修正 android x86_64 jar 的 SHA（此前一位抄错） |
 | 2026-09-28 | `d06a8d9f` | G | feat(libs): bump libmpv to LuaJIT/Lua 5.2 enabled builds |
 | 2026-09-28 | `0c631ed9` | G | fix(android): 补齐 libmediakitandroidhelper.so 并更新 jar 哈希 |
@@ -28,12 +31,15 @@ git diff --stat upstream/main...HEAD
 | 2026-09-26 | `38e1106d` | G | chore(windows): switch libmpv to fork build with audio filters |
 | 2026-09-26 | `c3c6afc4` | G | chore(android): switch libmpv jars to fork build with audio filters |
 
-> 结论：fork 的 Dart 代码零改动；8 条全部落在 libs——下载 URL/SHA 与两处构建脚本（Android `build.gradle`、Windows `CMakeLists.txt`），指向自建 libmpv（滤镜/Lua/helper）。
+> 结论：fork 的 Dart 代码零改动；11 条里 10 条落在 `libs/*`（下载 URL/SHA、Android `build.gradle`、Windows `CMakeLists.txt`、iOS/macOS `Package.swift`），1 条是知识库文档提交。指向自建 libmpv（滤镜/Lua/helper/AV1/stats.lua）。
 
 ## 3. 2026 年提交（41 条，全量）
 
 | 日期 | 提交 | 作者 | 内容 |
 | --- | --- | --- | --- |
+| 2026-10-28 | `917d80ca` | G | feat(libs): Windows 切到 libmpv-win32-video-cmake 202610271939（AV1 解析器 + loudnorm + 内置 stats.lua） |
+| 2026-10-28 | `e0f4f975` | G | feat(libs): macOS/iOS 切换到 gaoxing64 libmpv-darwin-build 0.6.11（AV1 解析器 + loudnorm + stats.lua 分页开关） |
+| 2026-10-23 | `4e281599` | G | docs: 新增知识库五件套（Git 历史版） |
 | 2026-09-28 | `23ec6b9c` | G | fix(libs): 修正 android x86_64 jar 的 SHA（此前一位抄错） |
 | 2026-09-28 | `d06a8d9f` | G | feat(libs): bump libmpv to LuaJIT/Lua 5.2 enabled builds |
 | 2026-09-28 | `0c631ed9` | G | fix(android): 补齐 libmediakitandroidhelper.so 并更新 jar 哈希 |
@@ -90,5 +96,5 @@ git diff --stat upstream/main...HEAD
 
 ## 5. 当前状态
 
-- 分支 `feat/volume-normalize-libs`，HEAD `23ec6b9c`；相对 `upstream/main` 领先 8 条。
+- 分支 `feat/volume-normalize-libs`，HEAD `917d80ca`；相对 `upstream/main` 领先 11 条（10 条 libs + 1 条文档）。
 - App 固定引用该 commit（`simple_live_app/pubspec.yaml:135-149`）。

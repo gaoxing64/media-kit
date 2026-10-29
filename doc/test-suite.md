@@ -1,6 +1,6 @@
 # media-kit 测试案例库（面向 AI）
 
-> 锚点：`feat/volume-normalize-libs 23ec6b9c`（2026-10-21）｜测试位于 `media_kit/test` 与 `media_kit_test`
+> 锚点：`feat/volume-normalize-libs 917d80ca`（2026-10-28）｜测试位于 `media_kit/test` 与 `media_kit_test`
 > 五件套：[workflow-diagram.md](./workflow-diagram.md)｜[architecture.md](./architecture.md)｜[update-history.md](./update-history.md)｜[backlog.md](./backlog.md)
 > 消费方：[simple_live_app](../../simple_live_app/doc/architecture.md)
 
@@ -44,6 +44,8 @@ CI：`.github/workflows/ci.yml`（Windows/Linux/macOS/Web + 示例构建）。
 | TC-M-12 | 视频 | `VideoController` + `Video` | 有画面、无黑屏；窗口尺寸变化正常 |
 | TC-M-13 | 滤镜 | 设置 `af=lavfi=[loudnorm=...]` | 属性设置成功且有声（需二进制含滤镜） |
 | TC-M-14 | 平台二进制 | 解包 libs 产物 `strings` | 含 `loudnorm/aresample`，Android jar 含 helper |
+| TC-M-15 | 2026-10-28 构建 | 对 Windows/macOS/Android 三份产物统一 `strings` | 均含 `av1` 解析相关符号、`loudnorm`、`aresample`（三平台能力对齐，`917d80ca` / `e0f4f975`） |
+| TC-M-16 | 产物解包 | 检查内置脚本目录 | 含 `stats.lua`（内置统计 OSD；macOS 走 darwin-build 0.6.11 的分页补丁版本） |
 
 ## 4. 写新测试约定
 
@@ -54,6 +56,7 @@ CI：`.github/workflows/ci.yml`（Windows/Linux/macOS/Web + 示例构建）。
 ## 5. 已知缺口
 
 - `media_kit_video` 无自动化测试，渲染只能真机冒烟。
+- 三平台二进制能力（AV1 / loudnorm / stats.lua）无统一符号基线，只能靠提交说明与人工 `strings`。
 - CI Windows 用的 libmpv 版本过期（backlog P0-1），测试结果不代表本项目二进制。
 
 ## 历史锚点

@@ -1,12 +1,12 @@
 # media-kit 架构与选型对照
 
-> 锚点：`feat/volume-normalize-libs 23ec6b9c`（2026-10-21）｜范围：Dart 包、FFI、平台渲染、libs、
+> 锚点：`feat/volume-normalize-libs 917d80ca`（2026-10-28）｜范围：Dart 包、FFI、平台渲染、libs、
 > 五件套：[workflow-diagram.md](./workflow-diagram.md)｜[update-history.md](./update-history.md)｜[backlog.md](./backlog.md)｜[test-suite.md](./test-suite.md)
 > 消费方：[simple_live_app](../../simple_live_app/doc/architecture.md)｜二进制来源：[win32](../../libmpv-win32-video-cmake/doc/architecture.md)｜[android](../../libmpv-android-video-build/doc/architecture.md)｜[darwin](../../libmpv-darwin-build/doc/architecture.md)
 
 ## 1. 定位
 
-跨平台 libmpv 的 Flutter 封装（melos 单仓）。本 fork 相对上游 `Predidit/media-kit` **只改二进制指向**：8 个提交全部落在 `libs/*`（下载 URL/SHA 与 Android `build.gradle`、Windows `CMakeLists.txt` 两处构建脚本），Dart 播放器代码与上游完全一致。
+跨平台 libmpv 的 Flutter 封装（melos 单仓）。本 fork 相对上游 `Predidit/media-kit` **只改二进制指向**：11 条本地提交中 10 条落在 `libs/*`（下载 URL/SHA 与 Android `build.gradle`、Windows `CMakeLists.txt`、iOS/macOS `Package.swift` 三处构建脚本），另 1 条是知识库提交；Dart 播放器代码与上游完全一致。
 
 ## 2. 仓库结构
 
@@ -44,12 +44,13 @@ App → media_kit_video → media_kit → libmpv (FFI)
 
 ## 5. 本项目如何消费
 
-- `simple_live_app/pubspec.yaml:135-149` 用 `dependency_overrides` 把 `media_kit_libs_{linux,ios_video,android_video}` 固定到本 fork 的 `23ec6b9c`。
+- `simple_live_app/pubspec.yaml:96-174` 用 git ref 与 `dependency_overrides` 把 **8 个包**（`media_kit`、`media_kit_video`、`media_kit_libs_video` + `libs_{linux,ios_video,android_video,windows_video,macos_video}`）全部固定到本 fork 的 `917d80ca`。
+- 2026-10-28 起 Windows 与 macOS 的二进制也指向自建构建（此前只有 Android/Windows 滤镜链，macOS 仍用上游 0.6.11 之前的版本）。
 - 播放器功能（音量均衡、后台播放）由 App 侧通过 libmpv 属性/滤镜实现，二进制必须含对应滤镜（见三个 libmpv KB）。
 
 ## 6. 风险
 
-- 上游代码演进快，fork 仅 8 条 libs 提交，合并上游需重放二进制更新。
+- 上游代码演进快，fork 只有 10 条 libs 提交，合并上游需重放二进制更新。
 - `media_kit_video` 各平台纹理实现差异大，Windows 依赖定制 DXGI render API。
 - CI 的 Windows 测试仍下载 **2023-08-11 上游 libmpv**，与本项目二进制不一致（backlog P0-1）。
 
