@@ -65,11 +65,13 @@ task downloadDependencies(type: Exec) {
         // 2026-12-06: 升级 FFmpeg 9.1 / mpv v0.42.0，支持抖音 /thirdgame/ 直播间的
         // FLV 私有 CodecID 12 = HEVC（FFmpeg 7.1.3/8.0 的 flv.h 没有这个常量，
         // mpv 会丢弃视频轨，表现为黑屏有声）。这批 jar 来自 commit 05939a3。
+        // 2026-12-23: 新增通用 live-sei-json 元数据提取补丁（commit 82e4835，
+        // 独立 tag live-sei-v1，保留 vnext 不动以免影响旧版 media_kit 校验）。
         def filesToDownload = [
-            ["url": "https://github.com/gaoxing64/libmpv-android-video-build/releases/download/vnext/default-arm64-v8a.jar", "sha256": "9cadb861beb2d2fd67a9685a9d81c75931a4562e47002b1c30adec6864bfb7b0", "destination": file("$buildDir/vnext/default-arm64-v8a.jar")],
-            ["url": "https://github.com/gaoxing64/libmpv-android-video-build/releases/download/vnext/default-armeabi-v7a.jar", "sha256": "0cdd73eb79faedb966cdc6c3f9a6544fff6f6edb18b025cbfcbdf568528bff77", "destination": file("$buildDir/vnext/default-armeabi-v7a.jar")],
-            ["url": "https://github.com/gaoxing64/libmpv-android-video-build/releases/download/vnext/default-x86_64.jar", "sha256": "3b2a52a88ff8eb8cf85fdebbd66bb2382c76020e0d3810721d99eb0b29c3876c", "destination": file("$buildDir/vnext/default-x86_64.jar")],
-            ["url": "https://github.com/gaoxing64/libmpv-android-video-build/releases/download/vnext/default-x86.jar", "sha256": "55cefea991a56e4ac37a5d622e9f26a26dd60a51ae9a5a323fccc0d8843ca0da", "destination": file("$buildDir/vnext/default-x86.jar")]
+            ["url": "https://github.com/gaoxing64/libmpv-android-video-build/releases/download/live-sei-v1/default-arm64-v8a.jar", "sha256": "b5489dc463d52447b1fce27fe6c6d73d45e06d25eea7fdaff90fc24eee8c33cd", "destination": file("$buildDir/live-sei-v1/default-arm64-v8a.jar")],
+            ["url": "https://github.com/gaoxing64/libmpv-android-video-build/releases/download/live-sei-v1/default-armeabi-v7a.jar", "sha256": "a8b095011e9dafea074010e392e2af9a78ed8cb937e02a99a58402ab7980f760", "destination": file("$buildDir/live-sei-v1/default-armeabi-v7a.jar")],
+            ["url": "https://github.com/gaoxing64/libmpv-android-video-build/releases/download/live-sei-v1/default-x86_64.jar", "sha256": "b30e5bd116d2e34dc3c043b5140853c6403102e775eb6b668761968175b2f547", "destination": file("$buildDir/live-sei-v1/default-x86_64.jar")],
+            ["url": "https://github.com/gaoxing64/libmpv-android-video-build/releases/download/live-sei-v1/default-x86.jar", "sha256": "dcffc8e4eb716dd3f13b15ae7d2a5d21a6d016d2927b34947965cf15b3a1b424", "destination": file("$buildDir/live-sei-v1/default-x86.jar")]
         ]
 
         filesToDownload.each { fileInfo ->

@@ -68,18 +68,19 @@ string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" LIBMPV_TARGET_PROCESSOR)
 string(TOLOWER "${CMAKE_GENERATOR_PLATFORM}" LIBMPV_GENERATOR_PLATFORM)
 
 if(LIBMPV_TARGET_PROCESSOR MATCHES "^(arm64|aarch64)$" OR LIBMPV_GENERATOR_PLATFORM MATCHES "^(arm64|aarch64)$")
-  set(LIBMPV "mpv-dev-aarch64-20261027-git-0b7ed67.zip")
-  set(LIBMPV_SHA256 "a04ff39d38fed40c86630f11d317613e8d9a2877650ccce0df3b7f4dc7d16156")
+  set(LIBMPV "mpv-dev-aarch64-20261222-git-0b7ed67.zip")
+  set(LIBMPV_SHA256 "720d27dbc8f9431a92131b7bd55e21562650e18fa556e58cdb040a215acbbb52")
 else()
-  set(LIBMPV "mpv-dev-x86_64-20261027-git-0b7ed67.7z")
-  set(LIBMPV_SHA256 "29113eaef68435379850d526f7db1e69fe02979d8203b4f11ceb67847172bf53")
+  set(LIBMPV "mpv-dev-x86_64-20261222-git-0b7ed67.7z")
+  set(LIBMPV_SHA256 "61bdeb987bff44f997e624c04cf07c40f8179ba93189d57a87c6204f9de97d96")
 endif()
 
 # Download URL of the libmpv archive.
 # Fork build (gaoxing64/libmpv-win32-video-cmake) with ffmpeg
-# dynaudnorm/loudnorm filters enabled for volume normalization and
-# LuaJIT enabled for mpv's built-in scripts.
-set(LIBMPV_URL "https://github.com/gaoxing64/libmpv-win32-video-cmake/releases/download/202610271939/${LIBMPV}")
+# dynaudnorm/loudnorm filters enabled for volume normalization,
+# LuaJIT enabled for mpv's built-in scripts, and generic
+# live-sei-json metadata extraction patch (release 202612222257).
+set(LIBMPV_URL "https://github.com/gaoxing64/libmpv-win32-video-cmake/releases/download/202612222257/${LIBMPV}")
 
 # Download location of the libmpv archive.
 set(LIBMPV_ARCHIVE "${CMAKE_BINARY_DIR}/${LIBMPV}")
