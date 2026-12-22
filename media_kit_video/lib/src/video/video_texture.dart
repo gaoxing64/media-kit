@@ -89,6 +89,11 @@ class Video extends StatefulWidget {
   /// Filter quality of the [Texture] widget displaying the video output.
   final FilterQuality filterQuality;
 
+  /// Normalized crop rectangle relative to the full decoded video frame.
+  /// Defaults to the full frame `Rect.fromLTWH(0, 0, 1, 1)`.
+  /// Only crops the video [Texture]; subtitles and controls stay full viewport.
+  final Rect cropRect;
+
   /// Video controls builder.
   final VideoControlsBuilder? controls;
 
@@ -124,6 +129,7 @@ class Video extends StatefulWidget {
     this.alignment = Alignment.center,
     this.aspectRatio,
     this.filterQuality = FilterQuality.low,
+    this.cropRect = const Rect.fromLTWH(0, 0, 1, 1),
     this.controls = media_kit_video_controls.AdaptiveVideoControls,
     this.wakelock = true,
     this.pauseUponEnteringBackgroundMode = true,
@@ -185,6 +191,7 @@ class VideoState extends State<Video> with WidgetsBindingObserver {
     Alignment? alignment,
     double? aspectRatio,
     FilterQuality? filterQuality,
+    Rect? cropRect,
     VideoControlsBuilder? controls,
     SubtitleViewConfiguration? subtitleViewConfiguration,
   }) {
@@ -197,6 +204,7 @@ class VideoState extends State<Video> with WidgetsBindingObserver {
       alignment: alignment,
       aspectRatio: aspectRatio,
       filterQuality: filterQuality,
+      cropRect: cropRect,
       controls: controls,
       subtitleViewConfiguration: subtitleViewConfiguration,
     );
@@ -217,6 +225,7 @@ class VideoState extends State<Video> with WidgetsBindingObserver {
                 alignment: widget.alignment,
                 aspectRatio: widget.aspectRatio,
                 filterQuality: widget.filterQuality,
+                cropRect: widget.cropRect,
                 controls: widget.controls,
                 subtitleViewConfiguration: widget.subtitleViewConfiguration,
               ),
@@ -252,6 +261,9 @@ class VideoState extends State<Video> with WidgetsBindingObserver {
       filterQuality: widget.filterQuality != oldWidget.filterQuality
           ? widget.filterQuality
           : currentParams.filterQuality,
+      cropRect: widget.cropRect != oldWidget.cropRect
+          ? widget.cropRect
+          : currentParams.cropRect,
       controls: widget.controls != oldWidget.controls
           ? widget.controls
           : currentParams.controls,
@@ -394,26 +406,66 @@ class VideoState extends State<Video> with WidgetsBindingObserver {
                                     if (id != null &&
                                         rect != null &&
                                         _visible) {
+                                      final rawCrop = videoViewParameters.cropRect;
+                                      final validCrop = rawCrop.left.isFinite &&
+                                          rawCrop.top.isFinite &&
+                                          rawCrop.width.isFinite &&
+                                          rawCrop.height.isFinite &&
+                                          rawCrop.width > 0.0 &&
+                                          rawCrop.height > 0.0 &&
+                                          rawCrop.left >= 0.0 &&
+                                          rawCrop.top >= 0.0 &&
+                                          rawCrop.right <= 1.0001 &&
+                                          rawCrop.bottom <= 1.0001;
+                                      final crop = validCrop
+                                          ? rawCrop
+                                          : const Rect.fromLTWH(0, 0, 1, 1);
+                                      final isFullFrame = crop.left <= 0.0 &&
+                                          crop.top <= 0.0 &&
+                                          crop.width >= 1.0 &&
+                                          crop.height >= 1.0;
+                                      final targetW =
+                                          videoViewParameters.aspectRatio == null
+                                              ? rect.width * crop.width
+                                              : rect.height *
+                                                  crop.height *
+                                                  videoViewParameters
+                                                      .aspectRatio!;
+                                      final targetH = rect.height * crop.height;
+                                      Widget videoSurface = Texture(
+                                        textureId: id,
+                                        filterQuality:
+                                            videoViewParameters.filterQuality,
+                                      );
+                                      if (!isFullFrame) {
+                                        final fullW = targetW / crop.width;
+                                        final fullH = targetH / crop.height;
+                                        videoSurface = ClipRect(
+                                          child: OverflowBox(
+                                            alignment: Alignment.topLeft,
+                                            minWidth: fullW,
+                                            maxWidth: fullW,
+                                            minHeight: fullH,
+                                            maxHeight: fullH,
+                                            child: Transform.translate(
+                                              offset: Offset(
+                                                -fullW * crop.left,
+                                                -fullH * crop.top,
+                                              ),
+                                              child: videoSurface,
+                                            ),
+                                          ),
+                                        );
+                                      }
                                       return SizedBox(
-                                        // Apply aspect ratio if provided.
-                                        width:
-                                            videoViewParameters.aspectRatio ==
-                                                    null
-                                                ? rect.width
-                                                : rect.height *
-                                                    videoViewParameters
-                                                        .aspectRatio!,
-                                        height: rect.height,
+                                        // Apply aspect ratio & normalized crop if provided.
+                                        width: targetW,
+                                        height: targetH,
                                         child: Stack(
                                           children: [
                                             const SizedBox(),
                                             Positioned.fill(
-                                              child: Texture(
-                                                textureId: id,
-                                                filterQuality:
-                                                    videoViewParameters
-                                                        .filterQuality,
-                                              ),
+                                              child: videoSurface,
                                             ),
                                             // Keep the |Texture| hidden before the first frame renders. In native implementation, if no default frame size is passed (through VideoController), a starting 1 pixel sized texture/surface is created to initialize the render context & check for H/W support.
                                             // This is then resized based on the video dimensions & accordingly texture ID, texture, EGLDisplay, EGLSurface etc. (depending upon platform) are also changed. Just don't show that 1 pixel texture to the UI.

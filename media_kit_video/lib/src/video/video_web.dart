@@ -85,6 +85,9 @@ class Video extends StatefulWidget {
   /// Filter quality of the [Texture] widget displaying the video output.
   final FilterQuality filterQuality;
 
+  /// Normalized crop rectangle relative to the full decoded video frame.
+  final Rect cropRect;
+
   /// Video controls builder.
   final /* VideoControlsBuilder? */ dynamic controls;
 
@@ -120,6 +123,7 @@ class Video extends StatefulWidget {
     this.alignment = Alignment.center,
     this.aspectRatio,
     this.filterQuality = FilterQuality.low,
+    this.cropRect = const Rect.fromLTWH(0, 0, 1, 1),
     this.controls = media_kit_video_controls.AdaptiveVideoControls,
     this.wakelock = true,
     this.pauseUponEnteringBackgroundMode = true,
@@ -183,6 +187,7 @@ class VideoState extends State<Video> with WidgetsBindingObserver {
     Alignment? alignment,
     double? aspectRatio,
     FilterQuality? filterQuality,
+    Rect? cropRect,
     /* VideoControlsBuilder? */ dynamic controls,
     SubtitleViewConfiguration? subtitleViewConfiguration,
   }) {
@@ -195,6 +200,7 @@ class VideoState extends State<Video> with WidgetsBindingObserver {
       alignment: alignment,
       aspectRatio: aspectRatio,
       filterQuality: filterQuality,
+      cropRect: cropRect,
       controls: controls,
       subtitleViewConfiguration: subtitleViewConfiguration,
     );
@@ -223,6 +229,9 @@ class VideoState extends State<Video> with WidgetsBindingObserver {
       filterQuality: widget.filterQuality != oldWidget.filterQuality
           ? widget.filterQuality
           : currentParams.filterQuality,
+      cropRect: widget.cropRect != oldWidget.cropRect
+          ? widget.cropRect
+          : currentParams.cropRect,
       controls: widget.controls != oldWidget.controls
           ? widget.controls
           : currentParams.controls,
@@ -254,6 +263,7 @@ class VideoState extends State<Video> with WidgetsBindingObserver {
                 alignment: widget.alignment,
                 aspectRatio: widget.aspectRatio,
                 filterQuality: widget.filterQuality,
+                cropRect: widget.cropRect,
                 controls: widget.controls,
                 subtitleViewConfiguration: widget.subtitleViewConfiguration,
               ),

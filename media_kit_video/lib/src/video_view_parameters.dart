@@ -25,6 +25,7 @@ class VideoViewParameters {
   final Alignment alignment;
   final double? aspectRatio;
   final FilterQuality filterQuality;
+  final Rect cropRect;
   final /* VideoControlsBuilder? */ dynamic controls;
   final SubtitleViewConfiguration subtitleViewConfiguration;
 
@@ -37,6 +38,7 @@ class VideoViewParameters {
     required this.alignment,
     required this.aspectRatio,
     required this.filterQuality,
+    this.cropRect = const Rect.fromLTWH(0, 0, 1, 1),
     required this.controls,
     required this.subtitleViewConfiguration,
   });
@@ -49,6 +51,7 @@ class VideoViewParameters {
     Alignment? alignment,
     double? aspectRatio,
     FilterQuality? filterQuality,
+    Rect? cropRect,
     /* VideoControlsBuilder? */ dynamic controls,
     bool? pauseUponEnteringBackgroundMode,
     bool? resumeUponEnteringForegroundMode,
@@ -64,6 +67,7 @@ class VideoViewParameters {
       alignment: alignment ?? this.alignment,
       aspectRatio: aspectRatio ?? this.aspectRatio,
       filterQuality: filterQuality ?? this.filterQuality,
+      cropRect: cropRect ?? this.cropRect,
       controls: controls ?? this.controls,
       subtitleViewConfiguration:
           subtitleViewConfiguration ?? this.subtitleViewConfiguration,
@@ -81,6 +85,7 @@ class VideoViewParameters {
           other.alignment == alignment &&
           other.aspectRatio == aspectRatio &&
           other.filterQuality == filterQuality &&
+          other.cropRect == cropRect &&
           other.controls == controls &&
           other.subtitleViewConfiguration == subtitleViewConfiguration;
 
@@ -93,6 +98,7 @@ class VideoViewParameters {
       alignment.hashCode ^
       aspectRatio.hashCode ^
       filterQuality.hashCode ^
+      cropRect.hashCode ^
       controls.hashCode ^
       subtitleViewConfiguration.hashCode;
 }
