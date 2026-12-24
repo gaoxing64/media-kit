@@ -68,18 +68,18 @@ string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" LIBMPV_TARGET_PROCESSOR)
 string(TOLOWER "${CMAKE_GENERATOR_PLATFORM}" LIBMPV_GENERATOR_PLATFORM)
 
 if(LIBMPV_TARGET_PROCESSOR MATCHES "^(arm64|aarch64)$" OR LIBMPV_GENERATOR_PLATFORM MATCHES "^(arm64|aarch64)$")
-  set(LIBMPV "mpv-dev-aarch64-20261027-git-0b7ed67.zip")
-  set(LIBMPV_SHA256 "a04ff39d38fed40c86630f11d317613e8d9a2877650ccce0df3b7f4dc7d16156")
+  set(LIBMPV "mpv-dev-aarch64-golive-r31.zip")
+  set(LIBMPV_SHA256 "19fbb7f755b6438eb3eeff69d65db70c5800614054e637e6f72b022bba84d39e")
 else()
-  set(LIBMPV "mpv-dev-x86_64-20261027-git-0b7ed67.7z")
-  set(LIBMPV_SHA256 "29113eaef68435379850d526f7db1e69fe02979d8203b4f11ceb67847172bf53")
+  set(LIBMPV "mpv-dev-x86_64-golive-r31.7z")
+  set(LIBMPV_SHA256 "58aab9ed2f86dc0d008f6c60b7e52542d6bc621c2a0de73a759f58671cbb9ad3")
 endif()
 
 # Download URL of the libmpv archive.
-# Fork build (gaoxing64/libmpv-win32-video-cmake) with ffmpeg
-# dynaudnorm/loudnorm filters enabled for volume normalization and
-# LuaJIT enabled for mpv's built-in scripts.
-set(LIBMPV_URL "https://github.com/gaoxing64/libmpv-win32-video-cmake/releases/download/202610271939/${LIBMPV}")
+# Unified r31 Video pilot build (gaoxing64/libmpv-scripts @ 0bc732e) with
+# mpv 0.42.0 + FFmpeg 9.0.3 + Lua 5.2.4 + libx264 + dav1d + libass +
+# upstream render_d3d11.h (MPV_RENDER_API_TYPE_D3D11).
+set(LIBMPV_URL "https://github.com/gaoxing64/libmpv-scripts/releases/download/video-pilot-r31-desktop/${LIBMPV}")
 
 # Download location of the libmpv archive.
 set(LIBMPV_ARCHIVE "${CMAKE_BINARY_DIR}/${LIBMPV}")
