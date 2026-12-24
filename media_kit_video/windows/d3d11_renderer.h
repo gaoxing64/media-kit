@@ -40,11 +40,16 @@ class D3D11Renderer {
   int32_t width() const { return width_; }
   int32_t height() const { return height_; }
 
-  // Raw device pointer used by VideoOutput to populate mpv_dxgi_init_params.
+  // Raw device pointer used by VideoOutput to populate mpv_d3d11_init_params.
   ID3D11Device* device() const { return d3d_11_device_.Get(); }
 
-  // IDXGISwapChain* facade backed by MailboxSwapChain.
-  // Passed to mpv as mpv_dxgi_init_params::swapchain (void*).
+  // Producer-private render target texture passed in mpv_d3d11_fbo::tex.
+  ID3D11Texture2D* write_texture() const {
+    return mailbox_swap_chain_->WriteTexture();
+  }
+
+  // IDXGISwapChain* facade backed by MailboxSwapChain (retained for tests /
+  // legacy callers).
   IDXGISwapChain* swap_chain() const { return mailbox_swap_chain_.Get(); }
 
   // |flutter_adapter| is the IDXGIAdapter* returned by

@@ -130,6 +130,12 @@ class MailboxSwapChain final : public IDXGISwapChain {
         .shared_handle;
   }
 
+  // Returns the producer-private write slot texture for mpv's standard
+  // MPV_RENDER_API_TYPE_D3D11 backend (mpv_d3d11_fbo::tex).
+  ID3D11Texture2D* WriteTexture() const {
+    return slots_[write_slot_].texture.Get();
+  }
+
   int32_t width() const { return width_; }
   int32_t height() const { return height_; }
 

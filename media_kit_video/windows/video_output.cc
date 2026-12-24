@@ -46,17 +46,15 @@ VideoOutput::VideoOutput(int64_t handle,
             static_cast<int32_t>(height_.value_or(1)),
             flutter_adapter);
         
-        // Initialize mpv with the D3D11 device and swap chain
-        mpv_dxgi_init_params init_params = {
+        // Initialize mpv with the standard upstream D3D11 render API.
+        mpv_d3d11_init_params init_params = {
             d3d11_renderer_->device(),
-            // Must provide swap chain, not nullptr
-            // Otherwise, you will get freeze.
-            d3d11_renderer_->swap_chain()
         };
-        
+
         mpv_render_param params[] = {
-            {MPV_RENDER_PARAM_API_TYPE, MPV_RENDER_API_TYPE_DXGI},
-            {MPV_RENDER_PARAM_DXGI_INIT_PARAMS, &init_params},
+            {MPV_RENDER_PARAM_API_TYPE,
+             const_cast<char*>(MPV_RENDER_API_TYPE_D3D11)},
+            {MPV_RENDER_PARAM_D3D11_INIT_PARAMS, &init_params},
             {MPV_RENDER_PARAM_INVALID, nullptr},
         };
         
@@ -164,9 +162,17 @@ void VideoOutput::Render() {
   if (texture_id_) {
     // H/W
     if (d3d11_renderer_ != nullptr) {
-      mpv_render_context_render(render_context_, nullptr);
-      mpv_render_context_report_swap(render_context_);
-      d3d11_renderer_->ProducerCommit();
+      mpv_d3d11_fbo fbo = {
+          d3d11_renderer_->write_texture(),
+      };
+      mpv_render_param params[] = {
+          {MPV_RENDER_PARAM_D3D11_FBO, &fbo},
+          {MPV_RENDER_PARAM_INVALID, nullptr},
+      };
+      if (mpv_render_context_render(render_context_, params) >= 0) {
+        mpv_render_context_report_swap(render_context_);
+        d3d11_renderer_->ProducerCommit();
+      }
     }
     // S/W
     if (pixel_buffer_ != nullptr) {
