@@ -1,6 +1,6 @@
 #if SWIFT_PACKAGE
-  #if canImport(mpv)
-    import mpv
+  #if canImport(libmpv)
+    import libmpv
   #elseif canImport(Mpv)
     import Mpv
   #endif

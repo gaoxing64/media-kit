@@ -2,14 +2,8 @@ import Flutter
 import OpenGLES
 
 #if SWIFT_PACKAGE
-  #if canImport(mpv)
-    import mpv
-    #if canImport(mpv.render)
-      import mpv.render
-    #endif
-    #if canImport(mpv.render_gl)
-      import mpv.render_gl
-    #endif
+  #if canImport(libmpv)
+    import libmpv
   #elseif canImport(Mpv)
     import Mpv
   #endif

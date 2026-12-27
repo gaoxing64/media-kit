@@ -16,8 +16,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "libmpv",
-            url: "https://github.com/gaoxing64/libmpv-scripts/releases/download/video-pilot-r31-apple/libmpv_video_ios.xcframework.zip",
-            checksum: "481174b0f2edcbe612d92f3a82f5a18b8802e7343de8731e59d6fb016949cdf0"
+            url: "https://github.com/gaoxing64/libmpv-scripts/releases/download/video-pilot-r31-apple-r2/libmpv_video_ios.xcframework.zip",
+            checksum: "3ef5a8b0f6e5280e6a93a8d4f2cf4b331c937cfb0441db9eee5d929e025d0ecb"
         ),
         .target(
             name: "media_kit_libs_ios_video",

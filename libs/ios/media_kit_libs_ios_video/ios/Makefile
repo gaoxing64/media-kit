@@ -1,7 +1,7 @@
 all: Frameworks/libmpv.xcframework Frameworks/.symlinks
 
-MPV_XCFRAMEWORKS_VERSION=video-pilot-r31-apple
-MPV_XCFRAMEWORKS_SHA256SUM=481174b0f2edcbe612d92f3a82f5a18b8802e7343de8731e59d6fb016949cdf0
+MPV_XCFRAMEWORKS_VERSION=video-pilot-r31-apple-r2
+MPV_XCFRAMEWORKS_SHA256SUM=3ef5a8b0f6e5280e6a93a8d4f2cf4b331c937cfb0441db9eee5d929e025d0ecb
 
 SED=sed
 SED_INPLACE_FLAG := $(shell ${SED} --version 2>&1 | grep -q 'GNU' && echo "" || echo "''")
