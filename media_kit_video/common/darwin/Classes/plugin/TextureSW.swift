@@ -3,7 +3,14 @@ import CoreVideo
 import Foundation
 
 #if SWIFT_PACKAGE
-  import Mpv
+  #if canImport(mpv)
+    import mpv
+    #if canImport(mpv.render)
+      import mpv.render
+    #endif
+  #elseif canImport(Mpv)
+    import Mpv
+  #endif
 #endif
 
 #if canImport(Flutter)

@@ -1,42 +1,39 @@
-all: Frameworks/*.xcframework Frameworks/.symlinks
+all: Frameworks/libmpv.xcframework Frameworks/.symlinks
 
-MPV_XCFRAMEWORKS_VERSION=0.6.8
-MPV_XCFRAMEWORKS_SHA256SUM=d428641cc6c100de8234eae04e229966e46949eb73fcabd526a008a02e9bf968
-
-TAR=tar
-TAR_WILDCARDS_FLAG := $(shell ${TAR} --version 2>&1 | grep -q 'GNU' && echo "--wildcards" || echo "")
+MPV_XCFRAMEWORKS_VERSION=video-pilot-r31-apple
+MPV_XCFRAMEWORKS_SHA256SUM=481174b0f2edcbe612d92f3a82f5a18b8802e7343de8731e59d6fb016949cdf0
 
 SED=sed
 SED_INPLACE_FLAG := $(shell ${SED} --version 2>&1 | grep -q 'GNU' && echo "" || echo "''")
 
-.cache/xcframeworks/libmpv-xcframeworks-${MPV_XCFRAMEWORKS_VERSION}-ios-universal.tar.gz:
+.cache/xcframeworks/libmpv-${MPV_XCFRAMEWORKS_VERSION}-ios.xcframework.zip:
 	mkdir -p .cache/xcframeworks
-	rm -f .cache/xcframeworks/*.tmp .cache/xcframeworks/*-ios-universal.tar.gz
-	curl -L \
-		https://github.com/Predidit/libmpv-darwin-build/releases/download/${MPV_XCFRAMEWORKS_VERSION}/libmpv-xcframeworks_${MPV_XCFRAMEWORKS_VERSION}_ios-universal-video-default.tar.gz \
-		-o .cache/xcframeworks/libmpv.tar.gz.tmp
-	shasum -a 256 -c <<< '${MPV_XCFRAMEWORKS_SHA256SUM}  .cache/xcframeworks/libmpv.tar.gz.tmp'
-	mv .cache/xcframeworks/libmpv.tar.gz.tmp .cache/xcframeworks/libmpv-xcframeworks-${MPV_XCFRAMEWORKS_VERSION}-ios-universal.tar.gz
-	touch .cache/xcframeworks/libmpv-xcframeworks-${MPV_XCFRAMEWORKS_VERSION}-ios-universal.tar.gz
+	rm -f .cache/xcframeworks/*.tmp .cache/xcframeworks/*-ios.xcframework.zip .cache/xcframeworks/*-ios-universal.tar.gz
+	curl -fL \
+		https://github.com/gaoxing64/libmpv-scripts/releases/download/${MPV_XCFRAMEWORKS_VERSION}/libmpv_video_ios.xcframework.zip \
+		-o .cache/xcframeworks/libmpv.zip.tmp
+	shasum -a 256 -c <<< '${MPV_XCFRAMEWORKS_SHA256SUM}  .cache/xcframeworks/libmpv.zip.tmp'
+	mv .cache/xcframeworks/libmpv.zip.tmp .cache/xcframeworks/libmpv-${MPV_XCFRAMEWORKS_VERSION}-ios.xcframework.zip
+	touch .cache/xcframeworks/libmpv-${MPV_XCFRAMEWORKS_VERSION}-ios.xcframework.zip
 
-.cache/xcframeworks/libmpv-xcframeworks-ios-universal.tar.gz: .cache/xcframeworks/libmpv-xcframeworks-${MPV_XCFRAMEWORKS_VERSION}-ios-universal.tar.gz
-	rm -f .cache/xcframeworks/libmpv-xcframeworks-ios-universal.tar.gz
-	ln -s libmpv-xcframeworks-${MPV_XCFRAMEWORKS_VERSION}-ios-universal.tar.gz .cache/xcframeworks/libmpv-xcframeworks-ios-universal.tar.gz
+.cache/xcframeworks/libmpv-ios.xcframework.zip: .cache/xcframeworks/libmpv-${MPV_XCFRAMEWORKS_VERSION}-ios.xcframework.zip
+	rm -f .cache/xcframeworks/libmpv-ios.xcframework.zip
+	ln -s libmpv-${MPV_XCFRAMEWORKS_VERSION}-ios.xcframework.zip .cache/xcframeworks/libmpv-ios.xcframework.zip
 
-Frameworks/*.xcframework: .cache/xcframeworks/libmpv-xcframeworks-ios-universal.tar.gz
+Frameworks/libmpv.xcframework: .cache/xcframeworks/libmpv-ios.xcframework.zip
 	mkdir -p Frameworks
 	rm -rf Frameworks/*.xcframework
-	${TAR} ${TAR_WILDCARDS_FLAG} -xvf .cache/xcframeworks/libmpv-xcframeworks-ios-universal.tar.gz --strip-components 1 -C Frameworks
-	touch Frameworks/*.xcframework
+	unzip -q -o .cache/xcframeworks/libmpv-ios.xcframework.zip -d Frameworks
+	touch Frameworks/libmpv.xcframework
 
-Frameworks/.symlinks: Frameworks/*.xcframework
+Frameworks/.symlinks: Frameworks/libmpv.xcframework
 	rm -rf Frameworks/.symlinks
 	mkdir -p Frameworks/.symlinks/mpv
 	${SED} -i ${SED_INPLACE_FLAG} 's/\r$$//g' create_framework_symlinks.sh # remove CRLF line terminator added by Flutter packaging (https://github.com/media-kit/media-kit/issues/338)
-	sh create_framework_symlinks.sh Frameworks/Mpv.xcframework Frameworks/.symlinks/mpv
+	sh create_framework_symlinks.sh Frameworks/libmpv.xcframework Frameworks/.symlinks/mpv
 
 .PHONY: clean
 clean:
 	rm -rf .cache
 	rm -f ./Headers/mpv/*.h
-	rm -rf ./Frameworks/*.xcframework
+	rm -rf ./Frameworks/*.xcframework ./Frameworks/.symlinks

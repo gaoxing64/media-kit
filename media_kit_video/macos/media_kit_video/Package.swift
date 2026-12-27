@@ -28,7 +28,7 @@ let hasLibs = packageExists(at: libsPath)
 let package = Package(
     name: "media_kit_video",
     platforms: [
-        .macOS("10.9")
+        .macOS("12.0")
     ],
     products: [
         .library(name: "media-kit-video", targets: ["media_kit_video"])

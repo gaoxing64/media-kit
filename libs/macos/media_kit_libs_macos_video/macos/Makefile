@@ -1,42 +1,39 @@
-all: Frameworks/*.xcframework Frameworks/.symlinks
+all: Frameworks/libmpv.xcframework Frameworks/.symlinks
 
-MPV_XCFRAMEWORKS_VERSION=0.6.8
-MPV_XCFRAMEWORKS_SHA256SUM=c396976a267eaaa64bc603f3cc1a2ee02d27c7d5d57935d2458f364afdf0f3cb
-
-TAR=tar
-TAR_WILDCARDS_FLAG := $(shell ${TAR} --version 2>&1 | grep -q 'GNU' && echo "--wildcards" || echo "")
+MPV_XCFRAMEWORKS_VERSION=video-pilot-r31-apple
+MPV_XCFRAMEWORKS_SHA256SUM=2dca4c137b648d11c908c4475f6a4a40b3a57a38e154312416420335749d96db
 
 SED=sed
 SED_INPLACE_FLAG := $(shell ${SED} --version 2>&1 | grep -q 'GNU' && echo "" || echo "''")
 
-.cache/xcframeworks/libmpv-xcframeworks-${MPV_XCFRAMEWORKS_VERSION}-macos-universal.tar.gz:
+.cache/xcframeworks/libmpv-${MPV_XCFRAMEWORKS_VERSION}-macos.xcframework.zip:
 	mkdir -p .cache/xcframeworks
-	rm -f .cache/xcframeworks/*.tmp .cache/xcframeworks/*-macos-universal.tar.gz
-	curl -L \
-		https://github.com/Predidit/libmpv-darwin-build/releases/download/${MPV_XCFRAMEWORKS_VERSION}/libmpv-xcframeworks_${MPV_XCFRAMEWORKS_VERSION}_macos-universal-video-default.tar.gz \
-		-o .cache/xcframeworks/libmpv.tar.gz.tmp
-	shasum -a 256 -c <<< '${MPV_XCFRAMEWORKS_SHA256SUM}  .cache/xcframeworks/libmpv.tar.gz.tmp'
-	mv .cache/xcframeworks/libmpv.tar.gz.tmp .cache/xcframeworks/libmpv-xcframeworks-${MPV_XCFRAMEWORKS_VERSION}-macos-universal.tar.gz
-	touch .cache/xcframeworks/libmpv-xcframeworks-${MPV_XCFRAMEWORKS_VERSION}-macos-universal.tar.gz
+	rm -f .cache/xcframeworks/*.tmp .cache/xcframeworks/*-macos.xcframework.zip .cache/xcframeworks/*-macos-universal.tar.gz
+	curl -fL \
+		https://github.com/gaoxing64/libmpv-scripts/releases/download/${MPV_XCFRAMEWORKS_VERSION}/libmpv_video_macos.xcframework.zip \
+		-o .cache/xcframeworks/libmpv.zip.tmp
+	shasum -a 256 -c <<< '${MPV_XCFRAMEWORKS_SHA256SUM}  .cache/xcframeworks/libmpv.zip.tmp'
+	mv .cache/xcframeworks/libmpv.zip.tmp .cache/xcframeworks/libmpv-${MPV_XCFRAMEWORKS_VERSION}-macos.xcframework.zip
+	touch .cache/xcframeworks/libmpv-${MPV_XCFRAMEWORKS_VERSION}-macos.xcframework.zip
 
-.cache/xcframeworks/libmpv-xcframeworks-macos-universal.tar.gz: .cache/xcframeworks/libmpv-xcframeworks-${MPV_XCFRAMEWORKS_VERSION}-macos-universal.tar.gz
-	rm -f .cache/xcframeworks/libmpv-xcframeworks-macos-universal.tar.gz
-	ln -s libmpv-xcframeworks-${MPV_XCFRAMEWORKS_VERSION}-macos-universal.tar.gz .cache/xcframeworks/libmpv-xcframeworks-macos-universal.tar.gz
+.cache/xcframeworks/libmpv-macos.xcframework.zip: .cache/xcframeworks/libmpv-${MPV_XCFRAMEWORKS_VERSION}-macos.xcframework.zip
+	rm -f .cache/xcframeworks/libmpv-macos.xcframework.zip
+	ln -s libmpv-${MPV_XCFRAMEWORKS_VERSION}-macos.xcframework.zip .cache/xcframeworks/libmpv-macos.xcframework.zip
 
-Frameworks/*.xcframework: .cache/xcframeworks/libmpv-xcframeworks-macos-universal.tar.gz
+Frameworks/libmpv.xcframework: .cache/xcframeworks/libmpv-macos.xcframework.zip
 	mkdir -p Frameworks
 	rm -rf Frameworks/*.xcframework
-	${TAR} ${TAR_WILDCARDS_FLAG} -xvf .cache/xcframeworks/libmpv-xcframeworks-macos-universal.tar.gz --strip-components 1 -C Frameworks
-	touch Frameworks/*.xcframework
+	unzip -q -o .cache/xcframeworks/libmpv-macos.xcframework.zip -d Frameworks
+	touch Frameworks/libmpv.xcframework
 
-Frameworks/.symlinks: Frameworks/*.xcframework
+Frameworks/.symlinks: Frameworks/libmpv.xcframework
 	rm -rf Frameworks/.symlinks
 	mkdir -p Frameworks/.symlinks/mpv
 	${SED} -i ${SED_INPLACE_FLAG} 's/\r$$//g' create_framework_symlinks.sh # remove CRLF line terminator added by Flutter packaging (https://github.com/media-kit/media-kit/issues/338)
-	sh create_framework_symlinks.sh Frameworks/Mpv.xcframework Frameworks/.symlinks/mpv
+	sh create_framework_symlinks.sh Frameworks/libmpv.xcframework Frameworks/.symlinks/mpv
 
 .PHONY: clean
 clean:
 	rm -rf .cache
 	rm -f ./Headers/mpv/*.h
-	rm -rf ./Frameworks/*.xcframework
+	rm -rf ./Frameworks/*.xcframework ./Frameworks/.symlinks

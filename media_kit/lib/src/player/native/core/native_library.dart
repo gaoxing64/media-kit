@@ -56,9 +56,11 @@ abstract class NativeLibrary {
         'libmpv.so.2',
       ],
       'macos': [
+        'libmpv.framework/libmpv',
         'Mpv.framework/Mpv',
       ],
       'ios': [
+        'libmpv.framework/libmpv',
         'Mpv.framework/Mpv',
       ],
       'android': [

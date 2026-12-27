@@ -23,7 +23,7 @@ Pod::Spec.new do |s|
   s.author           = { 'Hitesh Kumar Saini' => 'saini123hitesh@gmail.com' }
 
   s.source           = { :path => '.' }
-  s.platform         = :ios, '9.0'
+  s.platform         = :ios, '15.0'
   s.swift_version    = '5.0'
   s.dependency         'Flutter'
   s.resource_bundles = {
@@ -31,6 +31,7 @@ Pod::Spec.new do |s|
   }
   
   if mku.libs_found
+    framework_name = mku.libs_package.end_with?('_video') ? 'libmpv' : 'Mpv'
     # Define paths to frameworks dir
     framework_search_paths_iphoneos        = sprintf('$(PROJECT_DIR)/../.symlinks/plugins/%s/ios/Frameworks/.symlinks/mpv/ios', mku.libs_package)
     framework_search_paths_iphonesimulator = sprintf('$(PROJECT_DIR)/../.symlinks/plugins/%s/ios/Frameworks/.symlinks/mpv/ios-simulator', mku.libs_package)
@@ -42,7 +43,7 @@ Pod::Spec.new do |s|
       'GCC_PREPROCESSOR_DEFINITIONS'                 => '"$(inherited)" GL_SILENCE_DEPRECATION COREVIDEO_SILENCE_GL_DEPRECATION',
       'FRAMEWORK_SEARCH_PATHS[sdk=iphoneos*]'        => sprintf('"$(inherited)" "%s"', framework_search_paths_iphoneos),
       'FRAMEWORK_SEARCH_PATHS[sdk=iphonesimulator*]' => sprintf('"$(inherited)" "%s"', framework_search_paths_iphonesimulator),
-      'OTHER_LDFLAGS'                                => '"$(inherited)" -framework Mpv',
+      'OTHER_LDFLAGS'                                => sprintf('"$(inherited)" -framework %s', framework_name),
       # Flutter.framework does not contain a i386 slice.
       'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386',
     }

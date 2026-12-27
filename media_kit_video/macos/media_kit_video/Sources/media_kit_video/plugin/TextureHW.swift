@@ -3,7 +3,17 @@ import OpenGL.GL
 import OpenGL.GL3
 
 #if SWIFT_PACKAGE
-  import Mpv
+  #if canImport(mpv)
+    import mpv
+    #if canImport(mpv.render)
+      import mpv.render
+    #endif
+    #if canImport(mpv.render_gl)
+      import mpv.render_gl
+    #endif
+  #elseif canImport(Mpv)
+    import Mpv
+  #endif
 #endif
 
 public class TextureHW: NSObject, FlutterTexture, ResizableTextureProtocol {

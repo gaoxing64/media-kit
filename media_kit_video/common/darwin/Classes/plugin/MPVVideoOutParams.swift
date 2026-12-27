@@ -1,5 +1,9 @@
 #if SWIFT_PACKAGE
-  import Mpv
+  #if canImport(mpv)
+    import mpv
+  #elseif canImport(Mpv)
+    import Mpv
+  #endif
 #endif
 
 public class MPVVideoOutParams {

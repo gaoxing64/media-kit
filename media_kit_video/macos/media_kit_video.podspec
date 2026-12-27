@@ -23,7 +23,7 @@ Pod::Spec.new do |s|
   s.author           = { 'Hitesh Kumar Saini' => 'saini123hitesh@gmail.com' }
 
   s.source           = { :path => '.' }
-  s.platform         = :osx, '10.9'
+  s.platform         = :osx, '12.0'
   s.swift_version    = '5.0'
   s.dependency         'FlutterMacOS'
   s.resource_bundles = {
@@ -31,6 +31,7 @@ Pod::Spec.new do |s|
   }
 
   if mku.libs_found
+    framework_name = mku.libs_package.end_with?('_video') ? 'libmpv' : 'Mpv'
     # Define paths to frameworks dir
     framework_search_paths_macosx = sprintf('$(PROJECT_DIR)/../Flutter/ephemeral/.symlinks/plugins/%s/macos/Frameworks/.symlinks/mpv/macos', mku.libs_package)
 
@@ -40,7 +41,7 @@ Pod::Spec.new do |s|
       'GCC_WARN_INHIBIT_ALL_WARNINGS'       => 'YES',
       'GCC_PREPROCESSOR_DEFINITIONS'        => '"$(inherited)" GL_SILENCE_DEPRECATION COREVIDEO_SILENCE_GL_DEPRECATION',
       'FRAMEWORK_SEARCH_PATHS[sdk=macosx*]' => sprintf('"$(inherited)" "%s"', framework_search_paths_macosx),
-      'OTHER_LDFLAGS'                       => '"$(inherited)" -framework Mpv',
+      'OTHER_LDFLAGS'                       => sprintf('"$(inherited)" -framework %s', framework_name),
     }
   else
     s.source_files        = 'media_kit_video/Sources/media_kit_video/stub/**/*.swift'
